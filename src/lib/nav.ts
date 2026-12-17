@@ -1,0 +1,8 @@
+import type { DictKey } from "./i18n";
+
+export interface NavItem {
+  key: DictKey;
+  path: string;
+}
+
+export const navItems: NavItem[] = [{ key: "navHome", path: "" }];
