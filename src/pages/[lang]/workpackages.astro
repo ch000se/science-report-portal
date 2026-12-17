@@ -6,7 +6,7 @@ import type { Lang } from "../../data/types";
 import { formatDate } from "../../lib/i18n";
 import { statusLabel } from "../../lib/labels";
 import { langPaths } from "../../lib/paths";
-import { deliverablesOf } from "../../lib/workpackages";
+import { deliverablesOf, ganttBar, PROJECT_MONTHS } from "../../lib/workpackages";
 
 export const getStaticPaths = langPaths;
 
@@ -14,6 +14,7 @@ const lang = Astro.params.lang as Lang;
 const L = {
   uk: {
     title: "Робочі пакети та результати",
+    gantt: "Календарний план (місяці проєкту)",
     lead: "Відповідальний",
     months: "Місяці",
     code: "Код",
@@ -23,6 +24,7 @@ const L = {
   },
   en: {
     title: "Work packages and deliverables",
+    gantt: "Timeline (project months)",
     lead: "Lead",
     months: "Months",
     code: "Code",
@@ -36,6 +38,38 @@ const leadName = (id: string) => team.find((m) => m.id === id)?.name[lang] ?? id
 
 <Base lang={lang} title={L.title}>
   <h1>{L.title}</h1>
+  <section class="card" aria-labelledby="gantt">
+    <h2 id="gantt" style="margin-top:0">
+      {L.gantt}
+    </h2>
+    <div class="gantt" role="img" aria-label={L.gantt}>
+      {workPackages.map((wp) => {
+        const bar = ganttBar(wp);
+        return (
+          <div class="gantt-row">
+            <span class="gantt-label">{wp.code}</span>
+            <span class="gantt-track">
+              <span
+                class="gantt-bar"
+                style={`left:${bar.offsetPercent}%;width:${bar.widthPercent}%`}
+                title={`${wp.code}: M${wp.startMonth}–M${wp.endMonth}`}
+              >
+                M{wp.startMonth}–M{wp.endMonth}
+              </span>
+            </span>
+          </div>
+        );
+      })}
+      <div class="gantt-row">
+        <span class="gantt-label"></span>
+        <span class="gantt-scale">
+          {Array.from({ length: PROJECT_MONTHS / 3 }, (_, i) => (
+            <span>{i * 3 + 1}</span>
+          ))}
+        </span>
+      </div>
+    </div>
+  </section>
   {workPackages.map((wp) => (
     <section aria-labelledby={wp.code}>
       <h2 id={wp.code}>
@@ -73,3 +107,51 @@ const leadName = (id: string) => team.find((m) => m.id === id)?.name[lang] ?? id
     </section>
   ))}
 </Base>
+
+<style>
+  .gantt {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .gantt-row {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .gantt-label {
+    font-weight: 700;
+  }
+  .gantt-track {
+    position: relative;
+    height: 28px;
+    background: repeating-linear-gradient(
+      to right,
+      #eef1f5 0,
+      #eef1f5 calc(100% / 8 - 1px),
+      #d9dee5 calc(100% / 8 - 1px),
+      #d9dee5 calc(100% / 8)
+    );
+    border-radius: 6px;
+  }
+  .gantt-bar {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    background: var(--c-primary);
+    color: #fff;
+    font-size: 0.75rem;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding-left: 0.4rem;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .gantt-scale {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    font-size: 0.75rem;
+    color: var(--c-muted);
+  }
+</style>
