@@ -1,0 +1,83 @@
+---
+import Base from "../../layouts/Base.astro";
+import { events } from "../../data/events";
+import type { Lang, ProjectEvent } from "../../data/types";
+import { isoToday, splitEvents, totalParticipants } from "../../lib/events";
+import { formatDate } from "../../lib/i18n";
+import { eventTypeLabel } from "../../lib/labels";
+import { langPaths } from "../../lib/paths";
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const L = {
+  uk: {
+    title: "Заходи",
+    upcoming: "Найближчі заходи",
+    past: "Проведені заходи",
+    none: "Запланованих заходів немає.",
+    participants: "учасників",
+    summary: "Усього заходів",
+    reach: "охоплено учасників",
+  },
+  en: {
+    title: "Events",
+    upcoming: "Upcoming events",
+    past: "Past events",
+    none: "No upcoming events.",
+    participants: "participants",
+    summary: "Events in total",
+    reach: "participants reached",
+  },
+}[lang];
+const { upcoming, past } = splitEvents(events, isoToday());
+const groups: { id: string; title: string; items: ProjectEvent[] }[] = [
+  { id: "upcoming", title: L.upcoming, items: upcoming },
+  { id: "past", title: L.past, items: past },
+];
+---
+
+<Base lang={lang} title={L.title}>
+  <h1>{L.title}</h1>
+  <p class="muted">
+    {L.summary}: {events.length} · {L.reach}: {totalParticipants(events)}
+  </p>
+  {groups.map((g) => (
+    <section aria-labelledby={g.id}>
+      <h2 id={g.id}>{g.title}</h2>
+      {g.items.length === 0 ? (
+        <p>{L.none}</p>
+      ) : (
+        <ul class="grid event-list">
+          {g.items.map((e) => (
+            <li class="card">
+              <time datetime={e.date}>{formatDate(e.date, lang)}</time>
+              <h3>{e.title[lang]}</h3>
+              <p class="muted">{e.place[lang]}</p>
+              <span class="badge">{eventTypeLabel[e.type][lang]}</span>{" "}
+              {e.participants > 0 && (
+                <span class="muted">
+                  {e.participants} {L.participants}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  ))}
+</Base>
+
+<style>
+  .event-list {
+    list-style: none;
+    padding: 0;
+  }
+  .event-list h3 {
+    margin: 0.3rem 0;
+    font-size: 1.05rem;
+  }
+  .event-list p {
+    margin: 0 0 0.5rem;
+  }
+</style>

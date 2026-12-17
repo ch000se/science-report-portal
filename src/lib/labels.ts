@@ -1,4 +1,10 @@
-import type { DeliverableStatus, Indexing, Localized, PublicationType } from "../data/types";
+import type {
+  DeliverableStatus,
+  Indexing,
+  Localized,
+  ProjectEvent,
+  PublicationType,
+} from "../data/types";
 
 export const statusLabel: Record<DeliverableStatus, Localized> = {
   done: { uk: "Виконано", en: "Done" },
@@ -19,4 +25,11 @@ export const indexingLabel: Record<Indexing, Localized> = {
   wos: { uk: "Web of Science", en: "Web of Science" },
   fahove: { uk: "Фахове видання (кат. Б)", en: "Ukrainian professional journal" },
   none: { uk: "Без індексації", en: "Not indexed" },
+};
+
+export const eventTypeLabel: Record<ProjectEvent["type"], Localized> = {
+  conference: { uk: "Конференція", en: "Conference" },
+  seminar: { uk: "Семінар", en: "Seminar" },
+  workshop: { uk: "Воркшоп", en: "Workshop" },
+  school: { uk: "Наукова школа", en: "School" },
 };
