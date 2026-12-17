@@ -1,0 +1,54 @@
+---
+import Base from "../../layouts/Base.astro";
+import type { Lang } from "../../data/types";
+import { t } from "../../lib/i18n";
+import { langPaths } from "../../lib/paths";
+import { contentFiles, editUrl, roles } from "../../lib/admin";
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+---
+
+<Base lang={lang} title={t("adminTitle", lang)}>
+  <h1>{t("adminTitle", lang)}</h1>
+  <p>
+    {lang === "uk"
+      ? "Контент сайту зберігається в репозиторії GitHub. Вхід виконується через обліковий запис GitHub, а права залежать від ролі учасника в репозиторії. Кожна зміна проходить pull request і автоматичні перевірки, після злиття сайт оновлюється автоматично."
+      : "Site content is stored in the GitHub repository. Sign-in uses a GitHub account and permissions depend on the member's repository role. Every change goes through a pull request and automated checks; the site is redeployed after merge."}
+  </p>
+  <h2>{lang === "uk" ? "Ролі" : "Roles"}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{lang === "uk" ? "Роль" : "Role"}</th>
+          <th>{lang === "uk" ? "Права в GitHub" : "GitHub permission"}</th>
+          <th>{lang === "uk" ? "Що може робити" : "Can do"}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {roles.map((r) => (
+          <tr>
+            <td>{r.name[lang]}</td>
+            <td>
+              <code>{r.permission}</code>
+            </td>
+            <td>{r.can[lang]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <h2>{lang === "uk" ? "Редагування розділів" : "Edit sections"}</h2>
+  <ul class="grid" style="list-style:none;padding:0">
+    {contentFiles.map((f) => (
+      <li class="card">
+        <h3 style="margin:0 0 .5rem;font-size:1.05rem">{f.title[lang]}</h3>
+        <a class="btn" href={editUrl(f.path)} rel="noopener">
+          {lang === "uk" ? "Редагувати" : "Edit"}
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
