@@ -59,16 +59,25 @@ const pageTitle = `${title} — ${t("siteName", lang)}`;
             })}
           </ul>
         </nav>
-        {showSwitch && (
+        <div class="tools">
           <a
             class="lang-switch"
-            href={switchLangPath(current, base, target)}
-            hreflang={target}
-            lang={target}
+            href={`${base}${lang}/search/`}
+            aria-current={current === `${base}${lang}/search/` ? "page" : undefined}
           >
-            {target.toUpperCase()}
+            {lang === "uk" ? "Пошук" : "Search"}
           </a>
-        )}
+          {showSwitch && (
+            <a
+              class="lang-switch"
+              href={switchLangPath(current, base, target)}
+              hreflang={target}
+              lang={target}
+            >
+              {target.toUpperCase()}
+            </a>
+          )}
+        </div>
       </div>
     </header>
     <main id="main" class="container">

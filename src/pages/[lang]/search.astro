@@ -1,0 +1,150 @@
+---
+import Base from "../../layouts/Base.astro";
+import { events } from "../../data/events";
+import { news } from "../../data/news";
+import { team } from "../../data/project";
+import { publications } from "../../data/publications";
+import type { Lang } from "../../data/types";
+import { deliverables, workPackages } from "../../data/workpackages";
+import { langPaths } from "../../lib/paths";
+import type { SearchEntry } from "../../lib/search";
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const root = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${lang}/`;
+const L = {
+  uk: {
+    title: "Пошук",
+    label: "Пошуковий запит",
+    hint: "Шукає в публікаціях, новинах, заходах, результатах і складі команди. Мінімум 2 символи.",
+    found: "Знайдено",
+    none: "Нічого не знайдено.",
+    kinds: {
+      publication: "Публікація",
+      news: "Новина",
+      event: "Захід",
+      deliverable: "Результат",
+      person: "Команда",
+    },
+  },
+  en: {
+    title: "Search",
+    label: "Search query",
+    hint: "Searches publications, news, events, deliverables and the team. At least 2 characters.",
+    found: "Found",
+    none: "Nothing found.",
+    kinds: {
+      publication: "Publication",
+      news: "News",
+      event: "Event",
+      deliverable: "Deliverable",
+      person: "Team",
+    },
+  },
+}[lang];
+const index: SearchEntry[] = [
+  ...publications.map((p) => ({
+    kind: L.kinds.publication,
+    title: p.title,
+    text: `${p.authors.join(" ")} ${p.venue} ${p.year} ${p.doi ?? ""}`,
+    url: `${root}publications/?year=${p.year}`,
+  })),
+  ...news.map((n) => ({
+    kind: L.kinds.news,
+    title: n.title[lang],
+    text: n.body[lang],
+    url: `${root}news/#${n.id}`,
+  })),
+  ...events.map((e) => ({
+    kind: L.kinds.event,
+    title: e.title[lang],
+    text: `${e.place[lang]} ${e.date}`,
+    url: `${root}events/`,
+  })),
+  ...deliverables.map((d) => ({
+    kind: L.kinds.deliverable,
+    title: `${d.code} ${d.title[lang]}`,
+    text: workPackages.find((w) => w.code === d.wp)?.title[lang] ?? "",
+    url: `${root}workpackages/#${d.wp}`,
+  })),
+  ...team.map((m) => ({
+    kind: L.kinds.person,
+    title: m.name[lang],
+    text: m.role[lang],
+    url: `${root}team/`,
+  })),
+];
+---
+
+<Base lang={lang} title={L.title}>
+  <h1>{L.title}</h1>
+  <form id="search-form" role="search" class="filters">
+    <label class="grow">
+      {L.label}
+      <input type="search" name="q" id="q" autocomplete="off" aria-describedby="search-hint" />
+    </label>
+  </form>
+  <p id="search-hint" class="muted">
+    {L.hint}
+  </p>
+  <p role="status" id="search-status"></p>
+  <ol id="search-results" class="results"></ol>
+  <script
+    type="application/json"
+    id="search-data"
+    set:html={JSON.stringify({ index, found: L.found, none: L.none })}
+  />
+</Base>
+
+<script>
+  import { escapeHtml as e } from "../../lib/reports";
+  import { search, type SearchEntry } from "../../lib/search";
+
+  const data = JSON.parse(document.querySelector("#search-data")?.textContent ?? "{}") as {
+    index: SearchEntry[];
+    found: string;
+    none: string;
+  };
+  const input = document.querySelector<HTMLInputElement>("#q");
+  const list = document.querySelector("#search-results");
+  const status = document.querySelector("#search-status");
+
+  function run() {
+    if (!input || !list || !status) return;
+    const q = input.value;
+    const results = search(data.index, q);
+    list.innerHTML = results
+      .map(
+        (r) =>
+          `<li class="card"><span class="badge">${e(r.kind)}</span> <a href="${e(r.url)}">${e(r.title)}</a><div class="muted">${e(r.text)}</div></li>`,
+      )
+      .join("");
+    status.textContent =
+      q.trim().length < 2 ? "" : results.length ? `${data.found}: ${results.length}` : data.none;
+    history.replaceState(null, "", q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+  }
+
+  if (input) {
+    input.value = new URLSearchParams(location.search).get("q") ?? "";
+    input.addEventListener("input", run);
+    document.querySelector("#search-form")?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      run();
+    });
+    run();
+    input.focus();
+  }
+</script>
+
+<style>
+  .grow {
+    flex: 1 1 320px;
+  }
+  .results {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+</style>
