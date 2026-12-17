@@ -49,6 +49,7 @@ export const contentFiles: ContentFile[] = [
   },
   { title: { uk: "Публікації", en: "Publications" }, path: "src/data/publications.ts" },
   { title: { uk: "Заходи", en: "Events" }, path: "src/data/events.ts" },
+  { title: { uk: "Звіти", en: "Reports" }, path: "src/data/reports.ts" },
 ];
 
 export function editUrl(path: string, branch = "main"): string {
