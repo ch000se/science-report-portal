@@ -92,5 +92,16 @@ const pageTitle = `${title} — ${t("siteName", lang)}`;
         </p>
       </div>
     </footer>
+    <script>
+      const langLink = document.querySelector<HTMLAnchorElement>("a.lang-switch[hreflang]");
+      if (langLink) {
+        const keep = () => {
+          langLink.search = location.search;
+        };
+        keep();
+        langLink.addEventListener("pointerdown", keep);
+        langLink.addEventListener("focus", keep);
+      }
+    </script>
   </body>
 </html>
