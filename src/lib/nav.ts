@@ -5,4 +5,7 @@ export interface NavItem {
   path: string;
 }
 
-export const navItems: NavItem[] = [{ key: "navHome", path: "" }];
+export const navItems: NavItem[] = [
+  { key: "navHome", path: "" },
+  { key: "navTeam", path: "team/" },
+];
