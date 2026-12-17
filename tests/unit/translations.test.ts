@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { events } from "../../src/data/events";
+import { kpis } from "../../src/data/kpi";
 import { news } from "../../src/data/news";
 import { project, team } from "../../src/data/project";
 import { deliverables, workPackages } from "../../src/data/workpackages";
@@ -7,6 +8,7 @@ import { languages } from "../../src/lib/i18n";
 import {
   eventTypeLabel,
   indexingLabel,
+  kpiStatusLabel,
   reportStatusLabel,
   reportTypeLabel,
   statusLabel,
@@ -45,6 +47,8 @@ describe("translations", () => {
       workPackages,
       deliverables,
       events,
+      kpis,
+      kpiStatusLabel,
       navItems,
       statusLabel,
       typeLabel,

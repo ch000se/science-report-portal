@@ -1,0 +1,155 @@
+---
+import Base from "../../layouts/Base.astro";
+import { kpis } from "../../data/kpi";
+import { project } from "../../data/project";
+import type { Lang } from "../../data/types";
+import { isoToday } from "../../lib/events";
+import { formatDate } from "../../lib/i18n";
+import { expectedPercent, kpiStatus, progressPercent, summarize } from "../../lib/kpi";
+import { kpiStatusClass, kpiStatusLabel } from "../../lib/labels";
+import { langPaths } from "../../lib/paths";
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const L = {
+  uk: {
+    title: "Ключові показники (KPI)",
+    intro: "Показники розраховано на дату",
+    expected: "Очікуваний прогрес за часом",
+    indicator: "Показник",
+    plan: "План",
+    fact: "Факт",
+    progress: "Виконання",
+    status: "Стан",
+    auto: "Публікації, заходи та результати підраховуються автоматично з даних сайту.",
+  },
+  en: {
+    title: "Key performance indicators (KPI)",
+    intro: "Indicators calculated on",
+    expected: "Expected progress by time",
+    indicator: "Indicator",
+    plan: "Plan",
+    fact: "Actual",
+    progress: "Progress",
+    status: "Status",
+    auto: "Publications, events and deliverables are counted automatically from the site data.",
+  },
+}[lang];
+const today = isoToday();
+const expected = expectedPercent(project.start, project.end, today);
+const summary = summarize(kpis, expected);
+---
+
+<Base lang={lang} title={L.title}>
+  <h1>{L.title}</h1>
+  <p class="muted">
+    {L.intro}
+    <time datetime={today}>{formatDate(today, lang)}</time>; {L.expected.toLowerCase()}: {expected}
+    %.
+  </p>
+  <ul class="grid summary" aria-label={L.status}>
+    {(["achieved", "on_track", "behind"] as const).map((s) => (
+      <li class="card">
+        <span class={`big ${s}`}>{summary[s]}</span>
+        <span>{kpiStatusLabel[s][lang]}</span>
+      </li>
+    ))}
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{L.indicator}</th>
+          <th>{L.plan}</th>
+          <th>{L.fact}</th>
+          <th>{L.progress}</th>
+          <th>{L.status}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {kpis.map((k) => {
+          const pct = progressPercent(k);
+          const status = kpiStatus(k, expected);
+          return (
+            <tr>
+              <td>{k.name[lang]}</td>
+              <td>
+                {k.plan} {k.unit[lang]}
+              </td>
+              <td>
+                {k.fact} {k.unit[lang]}
+              </td>
+              <td>
+                <div
+                  class="bar"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow={Math.min(pct, 100)}
+                  aria-label={k.name[lang]}
+                >
+                  <span class={status} style={`width:${Math.min(pct, 100)}%`} />
+                </div>
+                {pct}%
+              </td>
+              <td>
+                <span class={`badge ${kpiStatusClass[status]}`}>
+                  {kpiStatusLabel[status][lang]}
+                </span>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">{L.auto}</p>
+</Base>
+
+<style>
+  .summary {
+    list-style: none;
+    padding: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 1.5rem;
+  }
+  .summary li {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .big {
+    font-size: 2rem;
+    font-weight: 800;
+  }
+  .big.achieved {
+    color: #1a7f37;
+  }
+  .big.on_track {
+    color: var(--c-primary);
+  }
+  .big.behind {
+    color: #b42318;
+  }
+  .bar {
+    width: 120px;
+    height: 10px;
+    background: #e3e8ee;
+    border-radius: 5px;
+    overflow: hidden;
+    display: inline-block;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--c-primary);
+  }
+  .bar span.achieved {
+    background: #1a7f37;
+  }
+  .bar span.behind {
+    background: #b42318;
+  }
+</style>
