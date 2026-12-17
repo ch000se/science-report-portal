@@ -1,0 +1,169 @@
+---
+import Base from "../../layouts/Base.astro";
+import { publications } from "../../data/publications";
+import type { Lang } from "../../data/types";
+import { doiUrl } from "../../lib/doi";
+import { indexingLabel, typeLabel } from "../../lib/labels";
+import { langPaths } from "../../lib/paths";
+import {
+  filterPublications,
+  indexings,
+  publicationTypes,
+  publicationYears,
+} from "../../lib/publications";
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const L = {
+  uk: {
+    title: "Публікації",
+    year: "Рік",
+    type: "Тип",
+    indexing: "Індексація",
+    all: "Усі",
+    reset: "Скинути",
+    found: "Знайдено",
+    empty: "Немає публікацій за вибраними фільтрами.",
+  },
+  en: {
+    title: "Publications",
+    year: "Year",
+    type: "Type",
+    indexing: "Indexing",
+    all: "All",
+    reset: "Reset",
+    found: "Found",
+    empty: "No publications match the selected filters.",
+  },
+}[lang];
+const items = filterPublications(publications, {});
+---
+
+<Base lang={lang} title={L.title}>
+  <h1>{L.title}</h1>
+  <form class="filters" id="pub-filters" aria-controls="pub-list">
+    <label>
+      {L.year}
+      <select name="year">
+        <option value="">{L.all}</option>
+        {publicationYears(publications).map((y) => (
+          <option value={y}>{y}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      {L.type}
+      <select name="type">
+        <option value="">{L.all}</option>
+        {publicationTypes.map((t) => (
+          <option value={t}>{typeLabel[t][lang]}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      {L.indexing}
+      <select name="indexing">
+        <option value="">{L.all}</option>
+        {indexings.map((i) => (
+          <option value={i}>{indexingLabel[i][lang]}</option>
+        ))}
+      </select>
+    </label>
+    <button type="reset" class="btn secondary">
+      {L.reset}
+    </button>
+  </form>
+  <p role="status" class="muted">
+    {L.found}: <span id="pub-count">{items.length}</span>
+  </p>
+  <ol id="pub-list" class="pub-list">
+    {items.map((p) => (
+      <li class="card" data-year={p.year} data-type={p.type} data-indexing={p.indexing.join(" ")}>
+        <strong>{p.title}</strong>
+        <div>{p.authors.join(", ")}</div>
+        <div class="muted">
+          {p.venue}, {p.year}
+        </div>
+        <div class="pub-meta">
+          <span class="badge">{typeLabel[p.type][lang]}</span>
+          {p.indexing.map((i) => (
+            <span class={i === "none" ? "badge" : "badge done"}>{indexingLabel[i][lang]}</span>
+          ))}
+          {p.doi && (
+            <a href={doiUrl(p.doi)} rel="noopener">
+              DOI: {p.doi}
+            </a>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+  <p id="pub-empty" class="card" hidden>
+    {L.empty}
+  </p>
+</Base>
+
+<script>
+  import type { Indexing, PublicationType } from "../../data/types";
+  import { filterToQuery, matchesFilter, parseFilter } from "../../lib/publications";
+
+  const form = document.querySelector<HTMLFormElement>("#pub-filters");
+  const rows = [...document.querySelectorAll<HTMLLIElement>("#pub-list > li")];
+  const count = document.querySelector("#pub-count");
+  const empty = document.querySelector<HTMLElement>("#pub-empty");
+
+  function apply() {
+    if (!form) return;
+    const filter = parseFilter(new URLSearchParams(new FormData(form) as never));
+    let visible = 0;
+    for (const row of rows) {
+      const show = matchesFilter(
+        {
+          year: Number(row.dataset.year),
+          type: row.dataset.type as PublicationType,
+          indexing: (row.dataset.indexing ?? "").split(" ") as Indexing[],
+        },
+        filter,
+      );
+      row.hidden = !show;
+      if (show) visible++;
+    }
+    if (count) count.textContent = String(visible);
+    if (empty) empty.hidden = visible > 0;
+    history.replaceState(null, "", location.pathname + filterToQuery(filter));
+  }
+
+  if (form) {
+    const initial = new URLSearchParams(location.search);
+    for (const name of ["year", "type", "indexing"]) {
+      const select = form.elements.namedItem(name) as HTMLSelectElement | null;
+      const value = initial.get(name);
+      if (select && value && [...select.options].some((o) => o.value === value)) {
+        select.value = value;
+      }
+    }
+    form.addEventListener("change", apply);
+    form.addEventListener("reset", () => setTimeout(apply));
+    apply();
+  }
+</script>
+
+<style>
+  .pub-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .pub-list li[hidden] {
+    display: none;
+  }
+  .pub-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 0.4rem;
+  }
+</style>
