@@ -3,7 +3,12 @@ import { normalize, search, type SearchEntry } from "../../src/lib/search";
 
 const entries: SearchEntry[] = [
   { kind: "pub", title: "Hybrid failure forecasting", text: "O. Koval, A. Melnyk", url: "/a" },
-  { kind: "news", title: "Наукова школа", text: "Прогнозування відмов для молодих вчених", url: "/b" },
+  {
+    kind: "news",
+    title: "Наукова школа",
+    text: "Прогнозування відмов для молодих вчених",
+    url: "/b",
+  },
   { kind: "event", title: "Семінар", text: "Комп’ютерні науки, ЗУНУ", url: "/c" },
 ];
 
