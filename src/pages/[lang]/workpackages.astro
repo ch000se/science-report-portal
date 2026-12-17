@@ -6,7 +6,13 @@ import type { Lang } from "../../data/types";
 import { formatDate } from "../../lib/i18n";
 import { statusLabel } from "../../lib/labels";
 import { langPaths } from "../../lib/paths";
-import { deliverablesOf, ganttBar, PROJECT_MONTHS } from "../../lib/workpackages";
+import {
+  deliverablesOf,
+  ganttBar,
+  overallProgress,
+  PROJECT_MONTHS,
+  wpProgress,
+} from "../../lib/workpackages";
 
 export const getStaticPaths = langPaths;
 
@@ -16,6 +22,8 @@ const L = {
     title: "Робочі пакети та результати",
     gantt: "Календарний план (місяці проєкту)",
     lead: "Відповідальний",
+    done: "Виконано результатів",
+    overall: "Загальне виконання за результатами",
     months: "Місяці",
     code: "Код",
     result: "Результат",
@@ -26,6 +34,8 @@ const L = {
     title: "Work packages and deliverables",
     gantt: "Timeline (project months)",
     lead: "Lead",
+    done: "Deliverables done",
+    overall: "Overall completion by deliverables",
     months: "Months",
     code: "Code",
     result: "Deliverable",
@@ -38,6 +48,9 @@ const leadName = (id: string) => team.find((m) => m.id === id)?.name[lang] ?? id
 
 <Base lang={lang} title={L.title}>
   <h1>{L.title}</h1>
+  <p class="muted">
+    {L.overall}: {overallProgress(deliverables)}%
+  </p>
   <section class="card" aria-labelledby="gantt">
     <h2 id="gantt" style="margin-top:0">
       {L.gantt}
@@ -45,16 +58,17 @@ const leadName = (id: string) => team.find((m) => m.id === id)?.name[lang] ?? id
     <div class="gantt" role="img" aria-label={L.gantt}>
       {workPackages.map((wp) => {
         const bar = ganttBar(wp);
+        const pct = wpProgress(wp.code, deliverables);
         return (
           <div class="gantt-row">
             <span class="gantt-label">{wp.code}</span>
             <span class="gantt-track">
               <span
                 class="gantt-bar"
-                style={`left:${bar.offsetPercent}%;width:${bar.widthPercent}%`}
-                title={`${wp.code}: M${wp.startMonth}–M${wp.endMonth}`}
+                style={`left:${bar.offsetPercent}%;width:${bar.widthPercent}%;--done:${pct}%`}
+                title={`${wp.code}: M${wp.startMonth}–M${wp.endMonth}, ${pct}%`}
               >
-                M{wp.startMonth}–M{wp.endMonth}
+                M{wp.startMonth}–M{wp.endMonth} · {pct}%
               </span>
             </span>
           </div>
@@ -76,7 +90,8 @@ const leadName = (id: string) => team.find((m) => m.id === id)?.name[lang] ?? id
         {wp.code}. {wp.title[lang]}
       </h2>
       <p class="muted">
-        {L.lead}: {leadName(wp.lead)} · {L.months}: M{wp.startMonth}–M{wp.endMonth}
+        {L.lead}: {leadName(wp.lead)} · {L.months}: M{wp.startMonth}–M{wp.endMonth} · {L.done}:{" "}
+        {wpProgress(wp.code, deliverables)}%
       </p>
       <div class="table-wrap">
         <table>
@@ -138,7 +153,7 @@ const leadName = (id: string) => team.find((m) => m.id === id)?.name[lang] ?? id
     position: absolute;
     top: 3px;
     bottom: 3px;
-    background: var(--c-primary);
+    background: linear-gradient(to right, var(--c-primary) var(--done), #5b7fa6 var(--done));
     color: #fff;
     font-size: 0.75rem;
     border-radius: 5px;

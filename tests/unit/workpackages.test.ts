@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deliverables, workPackages } from "../../src/data/workpackages";
-import { deliverablesOf, ganttBar } from "../../src/lib/workpackages";
+import { deliverablesOf, ganttBar, overallProgress, wpProgress } from "../../src/lib/workpackages";
 
 describe("work packages", () => {
   it("returns deliverables of a work package sorted by code", () => {
@@ -32,5 +32,17 @@ describe("work packages", () => {
     expect(() =>
       ganttBar({ code: "WP", title: { uk: "", en: "" }, lead: "", startMonth: 1, endMonth: 30 }),
     ).toThrow();
+  });
+
+  it("computes work package completion from deliverables", () => {
+    expect(wpProgress("WP1", deliverables)).toBe(100);
+    expect(wpProgress("WP3", deliverables)).toBe(67);
+    expect(wpProgress("WP5", deliverables)).toBe(50);
+    expect(wpProgress("WP9", deliverables)).toBe(0);
+  });
+
+  it("computes overall completion", () => {
+    expect(overallProgress(deliverables)).toBe(69);
+    expect(overallProgress([])).toBe(0);
   });
 });
