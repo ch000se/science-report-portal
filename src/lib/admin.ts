@@ -43,6 +43,10 @@ export interface ContentFile {
 export const contentFiles: ContentFile[] = [
   { title: { uk: "Паспорт і команда", en: "Passport and team" }, path: "src/data/project.ts" },
   { title: { uk: "Новини", en: "News" }, path: "src/data/news.ts" },
+  {
+    title: { uk: "Робочі пакети і результати", en: "Work packages and deliverables" },
+    path: "src/data/workpackages.ts",
+  },
 ];
 
 export function editUrl(path: string, branch = "main"): string {

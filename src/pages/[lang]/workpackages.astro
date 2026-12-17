@@ -1,0 +1,75 @@
+---
+import Base from "../../layouts/Base.astro";
+import { team } from "../../data/project";
+import { deliverables, workPackages } from "../../data/workpackages";
+import type { Lang } from "../../data/types";
+import { formatDate } from "../../lib/i18n";
+import { statusLabel } from "../../lib/labels";
+import { langPaths } from "../../lib/paths";
+import { deliverablesOf } from "../../lib/workpackages";
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const L = {
+  uk: {
+    title: "Робочі пакети та результати",
+    lead: "Відповідальний",
+    months: "Місяці",
+    code: "Код",
+    result: "Результат",
+    due: "Термін",
+    status: "Статус",
+  },
+  en: {
+    title: "Work packages and deliverables",
+    lead: "Lead",
+    months: "Months",
+    code: "Code",
+    result: "Deliverable",
+    due: "Due",
+    status: "Status",
+  },
+}[lang];
+const leadName = (id: string) => team.find((m) => m.id === id)?.name[lang] ?? id;
+---
+
+<Base lang={lang} title={L.title}>
+  <h1>{L.title}</h1>
+  {workPackages.map((wp) => (
+    <section aria-labelledby={wp.code}>
+      <h2 id={wp.code}>
+        {wp.code}. {wp.title[lang]}
+      </h2>
+      <p class="muted">
+        {L.lead}: {leadName(wp.lead)} · {L.months}: M{wp.startMonth}–M{wp.endMonth}
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{L.code}</th>
+              <th>{L.result}</th>
+              <th>{L.due}</th>
+              <th>{L.status}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {deliverablesOf(wp.code, deliverables).map((d) => (
+              <tr>
+                <td>{d.code}</td>
+                <td>{d.title[lang]}</td>
+                <td>
+                  <time datetime={d.due}>{formatDate(d.due, lang)}</time>
+                </td>
+                <td>
+                  <span class={`badge ${d.status}`}>{statusLabel[d.status][lang]}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+</Base>
