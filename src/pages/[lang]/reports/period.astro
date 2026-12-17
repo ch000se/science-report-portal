@@ -1,0 +1,229 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { events } from "../../../data/events";
+import { project } from "../../../data/project";
+import { publications } from "../../../data/publications";
+import type { Lang } from "../../../data/types";
+import { deliverables } from "../../../data/workpackages";
+import { eventTypeLabel, statusLabel, typeLabel } from "../../../lib/labels";
+import { langPaths } from "../../../lib/paths";
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const L = {
+  uk: {
+    title: "Звіт за період",
+    intro:
+      "Оберіть період, щоб сформувати зведення результатів, публікацій і заходів. Звіт можна надрукувати або зберегти в PDF.",
+    from: "Початок",
+    to: "Кінець",
+    build: "Сформувати",
+    print: "Друк / PDF",
+    invalid: "Дата початку має бути не пізніше дати кінця.",
+    heading: "Звіт про виконання проєкту",
+    period: "Звітний період",
+    summary: "Зведення",
+    done: "Виконано результатів",
+    of: "з",
+    pubs: "Публікацій",
+    indexed: "з них у Scopus / WoS",
+    events: "Заходів",
+    participants: "учасників",
+    deliverables: "Результати з терміном у періоді",
+    publications: "Публікації",
+    eventsTitle: "Заходи",
+    none: "Немає даних за цей період.",
+    code: "Код",
+    result: "Результат",
+    due: "Термін",
+    status: "Статус",
+    generated: "Сформовано",
+  },
+  en: {
+    title: "Period report",
+    intro:
+      "Choose a period to generate a summary of deliverables, publications and events. The report can be printed or saved as PDF.",
+    from: "From",
+    to: "To",
+    build: "Generate",
+    print: "Print / PDF",
+    invalid: "The start date must not be later than the end date.",
+    heading: "Project progress report",
+    period: "Reporting period",
+    summary: "Summary",
+    done: "Deliverables done",
+    of: "of",
+    pubs: "Publications",
+    indexed: "of them in Scopus / WoS",
+    events: "Events",
+    participants: "participants",
+    deliverables: "Deliverables due in the period",
+    publications: "Publications",
+    eventsTitle: "Events",
+    none: "No data for this period.",
+    code: "Code",
+    result: "Deliverable",
+    due: "Due",
+    status: "Status",
+    generated: "Generated",
+  },
+}[lang];
+const payload = {
+  lang,
+  L,
+  projectTitle: `${project.acronym} — ${project.title[lang]}`,
+  deliverables,
+  publications,
+  events,
+  statusLabel,
+  typeLabel,
+  eventTypeLabel,
+};
+---
+
+<Base lang={lang} title={L.title}>
+  <div class="no-print">
+    <h1>{L.title}</h1>
+    <p>{L.intro}</p>
+    <form id="period-form" class="filters" novalidate>
+      <label>
+        {L.from}
+        <input
+          type="date"
+          name="from"
+          value={project.start}
+          min={project.start}
+          max={project.end}
+          required
+        />
+      </label>
+      <label>
+        {L.to}
+        <input
+          type="date"
+          name="to"
+          value={project.end}
+          min={project.start}
+          max={project.end}
+          required
+        />
+      </label>
+      <button type="submit" class="btn">
+        {L.build}
+      </button>
+      <button type="button" class="btn secondary" id="print">
+        {L.print}
+      </button>
+    </form>
+    <p id="period-error" class="field-error" role="alert" hidden>
+      {L.invalid}
+    </p>
+  </div>
+  <article id="report" aria-live="polite"></article>
+  <script type="application/json" id="report-data" set:html={JSON.stringify(payload)} />
+</Base>
+
+<script>
+  import type { Deliverable, Lang, ProjectEvent, Publication } from "../../../data/types";
+  import { formatDate } from "../../../lib/i18n";
+  import { escapeHtml as e, periodReport } from "../../../lib/reports";
+
+  type Labels = Record<string, Record<Lang, string>>;
+  const raw = document.querySelector("#report-data")?.textContent ?? "{}";
+  const data = JSON.parse(raw) as {
+    lang: Lang;
+    L: Record<string, string>;
+    projectTitle: string;
+    deliverables: Deliverable[];
+    publications: Publication[];
+    events: ProjectEvent[];
+    statusLabel: Labels;
+    typeLabel: Labels;
+    eventTypeLabel: Labels;
+  };
+  const { lang, L } = data;
+  const form = document.querySelector<HTMLFormElement>("#period-form");
+  const out = document.querySelector<HTMLElement>("#report");
+  const error = document.querySelector<HTMLElement>("#period-error");
+  const date = (iso: string) => `<time datetime="${iso}">${e(formatDate(iso, lang))}</time>`;
+  const section = (title: string, body: string, empty: boolean) =>
+    `<section><h3>${e(title)}</h3>${empty ? `<p>${e(L.none)}</p>` : body}</section>`;
+
+  function render(from: string, to: string) {
+    if (!out || !error) return;
+    let r;
+    try {
+      r = periodReport(from, to, data);
+    } catch {
+      error.hidden = false;
+      out.innerHTML = "";
+      return;
+    }
+    error.hidden = true;
+    const t = r.totals;
+    const rows = r.deliverables
+      .map(
+        (d) =>
+          `<tr><td>${e(d.code)}</td><td>${e(d.title[lang])}</td><td>${date(d.due)}</td><td><span class="badge ${e(d.status)}">${e(data.statusLabel[d.status][lang])}</span></td></tr>`,
+      )
+      .join("");
+    const pubs = r.publications
+      .map(
+        (p) =>
+          `<li>${e(p.authors.join(", "))}. ${e(p.title)} // ${e(p.venue)}, ${p.year}. ${e(data.typeLabel[p.type][lang])}${p.doi ? `. DOI: ${e(p.doi)}` : ""}</li>`,
+      )
+      .join("");
+    const evs = r.events
+      .map(
+        (ev) =>
+          `<li>${date(ev.date)}: ${e(ev.title[lang])} (${e(data.eventTypeLabel[ev.type][lang])}), ${ev.participants} ${e(L.participants)}</li>`,
+      )
+      .join("");
+    out.innerHTML = `
+      <h2>${e(L.heading)}</h2>
+      <p><strong>${e(data.projectTitle)}</strong></p>
+      <p>${e(L.period)}: ${date(r.from)} – ${date(r.to)}</p>
+      <section><h3>${e(L.summary)}</h3><ul>
+        <li>${e(L.done)}: ${t.deliverablesDone} ${e(L.of)} ${t.deliverablesDue}</li>
+        <li>${e(L.pubs)}: ${t.publications} (${e(L.indexed)}: ${t.indexed})</li>
+        <li>${e(L.events)}: ${t.events}, ${t.participants} ${e(L.participants)}</li>
+      </ul></section>
+      ${section(L.deliverables, `<div class="table-wrap"><table><thead><tr><th>${e(L.code)}</th><th>${e(L.result)}</th><th>${e(L.due)}</th><th>${e(L.status)}</th></tr></thead><tbody>${rows}</tbody></table></div>`, r.deliverables.length === 0)}
+      ${section(L.publications, `<ol>${pubs}</ol>`, r.publications.length === 0)}
+      ${section(L.eventsTitle, `<ul>${evs}</ul>`, r.events.length === 0)}
+      <p class="muted">${e(L.generated)}: ${date(new Date().toISOString().slice(0, 10))}</p>`;
+    history.replaceState(null, "", `${location.pathname}?from=${from}&to=${to}`);
+  }
+
+  if (form) {
+    const params = new URLSearchParams(location.search);
+    for (const name of ["from", "to"]) {
+      const value = params.get(name);
+      const input = form.elements.namedItem(name) as HTMLInputElement | null;
+      if (input && value && /^\d{4}-\d{2}-\d{2}$/.test(value)) input.value = value;
+    }
+    const run = () => {
+      const fd = new FormData(form);
+      render(String(fd.get("from")), String(fd.get("to")));
+    };
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      run();
+    });
+    document.querySelector("#print")?.addEventListener("click", () => window.print());
+    run();
+  }
+</script>
+
+<style>
+  .field-error {
+    color: #b42318;
+  }
+  #report :global(section) {
+    margin-top: 1rem;
+  }
+  #report :global(h2) {
+    margin-top: 1.5rem;
+  }
+</style>

@@ -21,6 +21,7 @@ const L = {
     file: "Файл",
     download: "Завантажити PDF",
     none: "ще не подано",
+    periodReport: "Сформувати звіт за період",
   },
   en: {
     title: "Report archive",
@@ -32,6 +33,7 @@ const L = {
     file: "File",
     download: "Download PDF",
     none: "not submitted yet",
+    periodReport: "Generate a period report",
   },
 }[lang];
 ---
@@ -39,6 +41,11 @@ const L = {
 <Base lang={lang} title={L.title}>
   <h1>{L.title}</h1>
   <p>{L.intro}</p>
+  <p>
+    <a class="btn" href="period/">
+      {L.periodReport}
+    </a>
+  </p>
   <div class="table-wrap">
     <table>
       <thead>
