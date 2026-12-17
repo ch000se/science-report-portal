@@ -1,0 +1,84 @@
+---
+import Base from "../../layouts/Base.astro";
+import { reports } from "../../data/reports";
+import type { Lang } from "../../data/types";
+import { formatDate } from "../../lib/i18n";
+import { reportStatusClass, reportStatusLabel, reportTypeLabel } from "../../lib/labels";
+import { langPaths } from "../../lib/paths";
+import { fileUrl, formatPeriod, sortReports } from "../../lib/reports";
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const L = {
+  uk: {
+    title: "Архів звітів",
+    intro: "Звіти, подані до НФДУ. PDF-файли є навчальними зразками з умовними даними.",
+    type: "Тип звіту",
+    period: "Звітний період",
+    status: "Статус",
+    submitted: "Подано",
+    file: "Файл",
+    download: "Завантажити PDF",
+    none: "ще не подано",
+  },
+  en: {
+    title: "Report archive",
+    intro: "Reports submitted to the NRFU. The PDF files are training samples with fictional data.",
+    type: "Report type",
+    period: "Reporting period",
+    status: "Status",
+    submitted: "Submitted",
+    file: "File",
+    download: "Download PDF",
+    none: "not submitted yet",
+  },
+}[lang];
+---
+
+<Base lang={lang} title={L.title}>
+  <h1>{L.title}</h1>
+  <p>{L.intro}</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{L.type}</th>
+          <th>{L.period}</th>
+          <th>{L.status}</th>
+          <th>{L.submitted}</th>
+          <th>{L.file}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sortReports(reports).map((r) => (
+          <tr>
+            <td>{reportTypeLabel[r.type][lang]}</td>
+            <td>{formatPeriod(r.period, lang)}</td>
+            <td>
+              <span class={`badge ${reportStatusClass[r.status]}`}>
+                {reportStatusLabel[r.status][lang]}
+              </span>
+            </td>
+            <td>
+              {r.submitted ? (
+                <time datetime={r.submitted}>{formatDate(r.submitted, lang)}</time>
+              ) : (
+                "—"
+              )}
+            </td>
+            <td>
+              {r.file ? (
+                <a href={fileUrl(r.file, import.meta.env.BASE_URL)} download>
+                  {L.download}
+                </a>
+              ) : (
+                <span class="muted">{L.none}</span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Base>

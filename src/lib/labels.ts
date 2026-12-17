@@ -4,6 +4,7 @@ import type {
   Localized,
   ProjectEvent,
   PublicationType,
+  Report,
 } from "../data/types";
 
 export const statusLabel: Record<DeliverableStatus, Localized> = {
@@ -32,4 +33,21 @@ export const eventTypeLabel: Record<ProjectEvent["type"], Localized> = {
   seminar: { uk: "Семінар", en: "Seminar" },
   workshop: { uk: "Воркшоп", en: "Workshop" },
   school: { uk: "Наукова школа", en: "School" },
+};
+
+export const reportTypeLabel: Record<Report["type"], Localized> = {
+  interim: { uk: "Проміжний", en: "Interim" },
+  final: { uk: "Заключний", en: "Final" },
+};
+
+export const reportStatusLabel: Record<Report["status"], Localized> = {
+  accepted: { uk: "Прийнято", en: "Accepted" },
+  submitted: { uk: "Подано", en: "Submitted" },
+  draft: { uk: "Чернетка", en: "Draft" },
+};
+
+export const reportStatusClass: Record<Report["status"], string> = {
+  accepted: "done",
+  submitted: "in_progress",
+  draft: "",
 };
