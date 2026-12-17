@@ -10,3 +10,4 @@ lighthouse/
 !.env.example
 *.log
 .DS_Store
+.lighthouseci/
