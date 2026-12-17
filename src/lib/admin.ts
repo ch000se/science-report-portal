@@ -42,8 +42,12 @@ export interface ContentFile {
 
 export const contentFiles: ContentFile[] = [
   { title: { uk: "Паспорт і команда", en: "Passport and team" }, path: "src/data/project.ts" },
+  { title: { uk: "Новини", en: "News" }, path: "src/data/news.ts" },
 ];
 
 export function editUrl(path: string, branch = "main"): string {
+  if (!/^src\/data\/[a-z-]+\.ts$/.test(path)) {
+    throw new Error(`Unsupported content path: ${path}`);
+  }
   return `https://github.com/${repo}/edit/${branch}/${path}`;
 }
