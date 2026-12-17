@@ -26,6 +26,7 @@ const L = {
     found: "Знайдено",
     empty: "Немає публікацій за вибраними фільтрами.",
     add: "Додати публікацію",
+    bib: "Завантажити BibTeX (відфільтровані)",
   },
   en: {
     title: "Publications",
@@ -37,6 +38,7 @@ const L = {
     found: "Found",
     empty: "No publications match the selected filters.",
     add: "Add a publication",
+    bib: "Download BibTeX (filtered)",
   },
 }[lang];
 const items = filterPublications(publications, {});
@@ -86,7 +88,13 @@ const items = filterPublications(publications, {});
   </p>
   <ol id="pub-list" class="pub-list">
     {items.map((p) => (
-      <li class="card" data-year={p.year} data-type={p.type} data-indexing={p.indexing.join(" ")}>
+      <li
+        class="card"
+        data-id={p.id}
+        data-year={p.year}
+        data-type={p.type}
+        data-indexing={p.indexing.join(" ")}
+      >
         <strong>{p.title}</strong>
         <div>{p.authors.join(", ")}</div>
         <div class="muted">
@@ -106,6 +114,12 @@ const items = filterPublications(publications, {});
       </li>
     ))}
   </ol>
+  <p>
+    <button type="button" class="btn secondary" id="bibtex">
+      {L.bib}
+    </button>
+  </p>
+  <script type="application/json" id="pub-data" set:html={JSON.stringify(items)} />
   <p id="pub-empty" class="card" hidden>
     {L.empty}
   </p>
@@ -113,10 +127,24 @@ const items = filterPublications(publications, {});
 
 <script>
   import type { Indexing, PublicationType } from "../../data/types";
+  import type { Publication } from "../../data/types";
+  import { toBibtexFile } from "../../lib/bibtex";
   import { filterToQuery, matchesFilter, parseFilter } from "../../lib/publications";
 
   const form = document.querySelector<HTMLFormElement>("#pub-filters");
   const rows = [...document.querySelectorAll<HTMLLIElement>("#pub-list > li")];
+  const all = JSON.parse(document.querySelector("#pub-data")?.textContent ?? "[]") as Publication[];
+  document.querySelector("#bibtex")?.addEventListener("click", () => {
+    const ids = new Set(rows.filter((r) => !r.hidden).map((r) => r.dataset.id));
+    const blob = new Blob([toBibtexFile(all.filter((p) => ids.has(p.id)))], {
+      type: "application/x-bibtex",
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "reliable-sw-publications.bib";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
   const count = document.querySelector("#pub-count");
   const empty = document.querySelector<HTMLElement>("#pub-empty");
 
