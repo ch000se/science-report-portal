@@ -24,3 +24,14 @@ export function ganttBar(wp: WorkPackage, totalMonths = PROJECT_MONTHS): GanttBa
 export function deliverablesOf(wpCode: string, items: Deliverable[]): Deliverable[] {
   return items.filter((d) => d.wp === wpCode).sort((a, b) => a.code.localeCompare(b.code));
 }
+
+export function wpProgress(wpCode: string, items: Deliverable[]): number {
+  const own = items.filter((d) => d.wp === wpCode);
+  if (own.length === 0) return 0;
+  return Math.round((own.filter((d) => d.status === "done").length / own.length) * 100);
+}
+
+export function overallProgress(items: Deliverable[]): number {
+  if (items.length === 0) return 0;
+  return Math.round((items.filter((d) => d.status === "done").length / items.length) * 100);
+}
