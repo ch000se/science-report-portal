@@ -28,6 +28,13 @@ const pageTitle = `${title} — ${t("siteName", lang)}`;
     <meta name="description" content={description ?? t("siteName", lang)} />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <title>{pageTitle}</title>
+    {languages.map((l) => (
+      <link
+        rel="alternate"
+        hreflang={l}
+        href={new URL(switchLangPath(current, base, l), Astro.site)}
+      />
+    ))}
   </head>
   <body>
     <a class="skip-link" href="#main">

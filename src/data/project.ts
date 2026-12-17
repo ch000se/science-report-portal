@@ -6,7 +6,7 @@ export const project: Project = {
     uk: "Методи та інформаційна технологія забезпечення надійності програмних систем критичної інфраструктури",
     en: "Methods and Information Technology for Ensuring the Reliability of Critical Infrastructure Software Systems",
   },
-  number: "2025.01/0142 (умовний)",
+  number: { uk: "2025.01/0142 (умовний)", en: "2025.01/0142 (fictional)" },
   funder: {
     uk: "Національний фонд досліджень України (навчальний сценарій)",
     en: "National Research Foundation of Ukraine (training scenario)",
@@ -17,7 +17,7 @@ export const project: Project = {
   },
   start: "2025-01-01",
   end: "2026-12-31",
-  budget: "2 400 000 грн",
+  budget: 2400000,
   host: {
     uk: "Західноукраїнський національний університет, кафедра комп'ютерних наук",
     en: "West Ukrainian National University, Department of Computer Science",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, isLang, otherLang, switchLangPath, t } from "../../src/lib/i18n";
+import { formatDate, isLang, otherLang, switchLangPath, t, formatMoney } from "../../src/lib/i18n";
 
 describe("i18n", () => {
   it("returns translations for both languages", () => {
@@ -39,5 +39,10 @@ describe("i18n", () => {
     expect(switchLangPath("/science-report-portal/en/", "/science-report-portal", "uk")).toBe(
       "/science-report-portal/uk/",
     );
+  });
+
+  it("formats the budget in hryvnias for both languages", () => {
+    expect(formatMoney(2400000, "uk").replace(/\s/g, " ")).toBe("2 400 000 ₴");
+    expect(formatMoney(2400000, "en").replace(/\s/g, " ")).toBe("UAH 2,400,000");
   });
 });

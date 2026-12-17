@@ -3,7 +3,7 @@ import Base from "../../layouts/Base.astro";
 import { project } from "../../data/project";
 import { news } from "../../data/news";
 import type { Lang } from "../../data/types";
-import { formatDate, t } from "../../lib/i18n";
+import { formatDate, formatMoney, t } from "../../lib/i18n";
 import { langPaths } from "../../lib/paths";
 
 export const getStaticPaths = langPaths;
@@ -22,7 +22,7 @@ const latest = [...news].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2
     </h2>
     <dl class="facts">
       <dt>{t("number", lang)}</dt>
-      <dd>{project.number}</dd>
+      <dd>{project.number[lang]}</dd>
       <dt>{t("funder", lang)}</dt>
       <dd>{project.funder[lang]}</dd>
       <dt>{t("program", lang)}</dt>
@@ -32,7 +32,7 @@ const latest = [...news].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2
         {formatDate(project.start, lang)} — {formatDate(project.end, lang)}
       </dd>
       <dt>{t("budget", lang)}</dt>
-      <dd>{project.budget}</dd>
+      <dd>{formatMoney(project.budget, lang)}</dd>
       <dt>{t("host", lang)}</dt>
       <dd>{project.host[lang]}</dd>
     </dl>

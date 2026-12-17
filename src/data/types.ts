@@ -5,12 +5,12 @@ export type Localized = Record<Lang, string>;
 export interface Project {
   acronym: string;
   title: Localized;
-  number: string;
+  number: Localized;
   funder: Localized;
   program: Localized;
   start: string;
   end: string;
-  budget: string;
+  budget: number;
   host: Localized;
   abstract: Localized;
   goal: Localized;
