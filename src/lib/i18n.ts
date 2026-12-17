@@ -1,6 +1,6 @@
 import type { Lang, Localized } from "../data/types";
 
-export const languages: Lang[] = ["uk"];
+export const languages: Lang[] = ["uk", "en"];
 
 export const defaultLang: Lang = "uk";
 
@@ -69,4 +69,12 @@ export function switchLangPath(pathname: string, base: string, target: Lang): st
     parts.unshift(target);
   }
   return `${normalizedBase}${parts.join("/")}/`;
+}
+
+export function formatMoney(amount: number, lang: Lang): string {
+  return new Intl.NumberFormat(lang === "uk" ? "uk-UA" : "en-GB", {
+    style: "currency",
+    currency: "UAH",
+    maximumFractionDigits: 0,
+  }).format(amount);
 }
