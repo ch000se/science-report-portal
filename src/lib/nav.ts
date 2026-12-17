@@ -1,13 +1,14 @@
-import type { DictKey } from "./i18n";
+import type { Localized } from "../data/types";
 
 export interface NavItem {
-  key: DictKey;
+  label: Localized;
   path: string;
 }
 
 export const navItems: NavItem[] = [
-  { key: "navHome", path: "" },
-  { key: "navTeam", path: "team/" },
-  { key: "navNews", path: "news/" },
-  { key: "navAdmin", path: "admin/" },
+  { label: { uk: "Проєкт", en: "Project" }, path: "" },
+  { label: { uk: "Команда", en: "Team" }, path: "team/" },
+  { label: { uk: "Робочі пакети", en: "Work packages" }, path: "workpackages/" },
+  { label: { uk: "Новини", en: "News" }, path: "news/" },
+  { label: { uk: "Адміністрування", en: "Admin" }, path: "admin/" },
 ];

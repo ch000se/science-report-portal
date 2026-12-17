@@ -45,7 +45,7 @@ const pageTitle = `${title} — ${t("siteName", lang)}`;
               return (
                 <li>
                   <a href={href} aria-current={current === href ? "page" : undefined}>
-                    {t(item.key, lang)}
+                    {item.label[lang]}
                   </a>
                 </li>
               );
