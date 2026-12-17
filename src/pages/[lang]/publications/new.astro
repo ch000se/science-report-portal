@@ -1,0 +1,324 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { publications } from "../../../data/publications";
+import type { Lang } from "../../../data/types";
+import { editUrl } from "../../../lib/admin";
+import { indexingLabel, typeLabel } from "../../../lib/labels";
+import { langPaths } from "../../../lib/paths";
+import { indexings, nextPublicationId, publicationTypes } from "../../../lib/publications";
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const L = {
+  uk: {
+    title: "Додавання публікації",
+    intro:
+      "Введіть DOI і натисніть «Заповнити з Crossref» або заповніть поля вручну. Форма згенерує запис, який потрібно вставити у файл публікацій через редактор GitHub.",
+    doi: "DOI",
+    fetch: "Заповнити з Crossref",
+    pubTitle: "Назва",
+    authors: "Автори (кожен з нового рядка)",
+    venue: "Видання / конференція",
+    year: "Рік",
+    date: "Дата публікації",
+    type: "Тип",
+    indexing: "Індексація",
+    submit: "Сформувати запис",
+    copy: "Скопіювати",
+    open: "Відкрити файл у редакторі GitHub",
+    loading: "Запит до Crossref…",
+    loaded: "Поля заповнено з Crossref. Перевірте їх перед збереженням.",
+    notFound: "DOI не знайдено в Crossref. Заповніть поля вручну.",
+    failed: "Crossref недоступний. Заповніть поля вручну.",
+    copied: "Запис скопійовано.",
+    ready: "Запис сформовано. Вставте його в масив publications.",
+    invalid: "Перевірте виділені поля.",
+    errors: {
+      doi: "Невірний формат DOI, приклад: 10.1000/xyz123",
+      title: "Назва має містити щонайменше 5 символів",
+      authors: "Вкажіть хоча б одного автора",
+      venue: "Вкажіть видання",
+      year: "Рік має бути в межах проєкту (2025–2026)",
+      date: "Дата має належати вибраному року",
+      type: "Оберіть тип",
+      indexing: "Оберіть хоча б одну індексацію",
+    },
+  },
+  en: {
+    title: "Add a publication",
+    intro:
+      "Enter a DOI and press “Fill from Crossref”, or fill in the fields manually. The form generates an entry to paste into the publications file in the GitHub editor.",
+    doi: "DOI",
+    fetch: "Fill from Crossref",
+    pubTitle: "Title",
+    authors: "Authors (one per line)",
+    venue: "Journal / conference",
+    year: "Year",
+    date: "Publication date",
+    type: "Type",
+    indexing: "Indexing",
+    submit: "Generate entry",
+    copy: "Copy",
+    open: "Open the file in the GitHub editor",
+    loading: "Querying Crossref…",
+    loaded: "Fields filled from Crossref. Check them before saving.",
+    notFound: "DOI not found in Crossref. Fill in the fields manually.",
+    failed: "Crossref is unavailable. Fill in the fields manually.",
+    copied: "Entry copied.",
+    ready: "Entry generated. Paste it into the publications array.",
+    invalid: "Check the highlighted fields.",
+    errors: {
+      doi: "Invalid DOI format, e.g. 10.1000/xyz123",
+      title: "Title must have at least 5 characters",
+      authors: "Add at least one author",
+      venue: "Enter the venue",
+      year: "Year must be within the project (2025–2026)",
+      date: "Date must belong to the selected year",
+      type: "Choose a type",
+      indexing: "Choose at least one indexing",
+    },
+  },
+}[lang];
+const fields = ["title", "authors", "venue", "year", "date", "type", "indexing"] as const;
+---
+
+<Base lang={lang} title={L.title}>
+  <h1>{L.title}</h1>
+  <p>{L.intro}</p>
+  <form
+    id="pub-form"
+    class="form"
+    novalidate
+    data-next-id={nextPublicationId(publications)}
+    data-messages={JSON.stringify(L)}
+  >
+    <div class="doi-row">
+      <label>
+        {L.doi}
+        <input name="doi" id="f-doi" aria-describedby="e-doi" placeholder="10.1000/xyz123" />
+      </label>
+      <button type="button" class="btn secondary" id="fetch-doi">
+        {L.fetch}
+      </button>
+    </div>
+    <p class="field-error" id="e-doi" hidden>
+      {L.errors.doi}
+    </p>
+    <label>
+      {L.pubTitle}
+      <input name="title" id="f-title" aria-describedby="e-title" required />
+    </label>
+    <label>
+      {L.authors}
+      <textarea
+        name="authors"
+        id="f-authors"
+        rows="3"
+        aria-describedby="e-authors"
+        required
+      ></textarea>
+    </label>
+    <label>
+      {L.venue}
+      <input name="venue" id="f-venue" aria-describedby="e-venue" required />
+    </label>
+    <div class="two">
+      <label>
+        {L.year}
+        <input
+          name="year"
+          id="f-year"
+          type="number"
+          min="2025"
+          max="2026"
+          aria-describedby="e-year"
+          required
+        />
+      </label>
+      <label>
+        {L.date}
+        <input name="date" id="f-date" type="date" aria-describedby="e-date" required />
+      </label>
+    </div>
+    <label>
+      {L.type}
+      <select name="type" id="f-type" aria-describedby="e-type">
+        {publicationTypes.map((t) => (
+          <option value={t}>{typeLabel[t][lang]}</option>
+        ))}
+      </select>
+    </label>
+    <fieldset id="f-indexing" aria-describedby="e-indexing">
+      <legend>{L.indexing}</legend>
+      {indexings.map((i) => (
+        <label class="check">
+          <input type="checkbox" name="indexing" value={i} />
+          {indexingLabel[i][lang]}
+        </label>
+      ))}
+    </fieldset>
+    {fields.map((f) => (
+      <p class="field-error" id={`e-${f}`} data-field={f} hidden>
+        {L.errors[f]}
+      </p>
+    ))}
+    <button type="submit" class="btn">
+      {L.submit}
+    </button>
+    <p id="form-status" role="status" aria-live="polite"></p>
+  </form>
+  <section id="result" hidden>
+    <pre id="snippet"></pre>
+    <p class="actions">
+      <button type="button" class="btn" id="copy">
+        {L.copy}
+      </button>
+      <a class="btn secondary" href={editUrl("src/data/publications.ts")} rel="noopener">
+        {L.open}
+      </a>
+    </p>
+  </section>
+</Base>
+
+<script>
+  import { fetchCrossref, isValidDoi, normalizeDoi } from "../../../lib/doi";
+  import {
+    type PublicationDraft,
+    publicationSnippet,
+    validateDraft,
+  } from "../../../lib/publications";
+  import type { Indexing, PublicationType } from "../../../data/types";
+
+  const form = document.querySelector<HTMLFormElement>("#pub-form");
+  const status = document.querySelector("#form-status");
+  const result = document.querySelector<HTMLElement>("#result");
+  const snippet = document.querySelector("#snippet");
+
+  if (form && status && result && snippet) {
+    const M = JSON.parse(form.dataset.messages ?? "{}");
+    const input = (id: string) => form.querySelector<HTMLInputElement>(`#f-${id}`);
+
+    const showErrors = (errors: string[]) => {
+      for (const p of form.querySelectorAll<HTMLElement>(".field-error")) {
+        const field = p.id.slice(2);
+        const bad = errors.includes(field);
+        p.hidden = !bad;
+        form.querySelector(`#f-${field}`)?.setAttribute("aria-invalid", String(bad));
+      }
+      if (errors.length) form.querySelector<HTMLElement>(`#f-${errors[0]}`)?.focus();
+    };
+
+    form.querySelector("#fetch-doi")?.addEventListener("click", async () => {
+      const doi = input("doi")?.value ?? "";
+      if (!isValidDoi(doi)) {
+        showErrors(["doi"]);
+        return;
+      }
+      showErrors([]);
+      status.textContent = M.loading;
+      try {
+        const work = await fetchCrossref(doi, (url) => fetch(url));
+        if (!work) {
+          status.textContent = M.notFound;
+          return;
+        }
+        const set = (id: string, value: string) => {
+          const el = input(id) ?? form.querySelector<HTMLTextAreaElement>(`#f-${id}`);
+          if (el && value) el.value = value;
+        };
+        set("title", work.title);
+        set("authors", work.authors.join("\n"));
+        set("venue", work.venue);
+        set("year", work.year ? String(work.year) : "");
+        status.textContent = M.loaded;
+      } catch {
+        status.textContent = M.failed;
+      }
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const rawDoi = String(data.get("doi") ?? "").trim();
+      const draft: PublicationDraft = {
+        title: String(data.get("title") ?? ""),
+        authors: String(data.get("authors") ?? "").split("\n"),
+        venue: String(data.get("venue") ?? ""),
+        year: Number(data.get("year")),
+        date: String(data.get("date") ?? ""),
+        doi: rawDoi ? normalizeDoi(rawDoi) : undefined,
+        type: String(data.get("type")) as PublicationType,
+        indexing: data.getAll("indexing").map(String) as Indexing[],
+      };
+      const errors = validateDraft(draft);
+      if (rawDoi && !isValidDoi(rawDoi)) errors.unshift("doi");
+      showErrors(errors);
+      if (errors.length) {
+        status.textContent = M.invalid;
+        result.hidden = true;
+        return;
+      }
+      snippet.textContent = publicationSnippet(form.dataset.nextId ?? "p1", draft);
+      result.hidden = false;
+      status.textContent = M.ready;
+    });
+
+    document.querySelector("#copy")?.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(snippet.textContent ?? "");
+      status.textContent = M.copied;
+    });
+  }
+</script>
+
+<style>
+  .doi-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: end;
+    flex-wrap: wrap;
+  }
+  .doi-row label {
+    flex: 1 1 240px;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  fieldset {
+    border: 1px solid #b8c1cc;
+    border-radius: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+  .check {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    color: var(--c-text);
+  }
+  .field-error {
+    color: #b42318;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  [aria-invalid="true"] {
+    border-color: #b42318;
+    outline: 1px solid #b42318;
+  }
+  pre {
+    background: #0f2537;
+    color: #e6edf3;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    max-width: 640px;
+  }
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+</style>

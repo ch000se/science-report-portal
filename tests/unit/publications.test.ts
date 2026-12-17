@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { publications } from "../../src/data/publications";
 import {
+  type PublicationDraft,
   filterPublications,
+  nextPublicationId,
+  publicationSnippet,
+  validateDraft,
   filterToQuery,
   parseFilter,
   publicationYears,
@@ -41,5 +45,56 @@ describe("publications", () => {
     expect(filterToQuery(filter)).toBe("?year=2026&indexing=scopus");
     expect(parseFilter(new URLSearchParams(filterToQuery(filter)))).toEqual(filter);
     expect(filterToQuery({})).toBe("");
+  });
+});
+
+describe("publication draft", () => {
+  const draft: PublicationDraft = {
+    title: "Software reliability with redundancy",
+    authors: ["O. Koval", " ", "A. Melnyk "],
+    venue: "Journal of Testing",
+    year: 2026,
+    date: "2026-03-01",
+    doi: "10.1000/abc",
+    type: "article",
+    indexing: ["scopus"],
+  };
+
+  it("accepts a complete draft", () => {
+    expect(validateDraft(draft)).toEqual([]);
+  });
+
+  it("reports every invalid field", () => {
+    expect(
+      validateDraft({
+        ...draft,
+        title: "abc",
+        authors: [""],
+        venue: " ",
+        year: 2019,
+        date: "2026-3-1",
+        indexing: [],
+      }),
+    ).toEqual(["title", "authors", "venue", "year", "date", "indexing"]);
+  });
+
+  it("rejects a date outside the publication year", () => {
+    expect(validateDraft({ ...draft, date: "2025-12-01" })).toEqual(["date"]);
+  });
+
+  it("generates the next id", () => {
+    expect(nextPublicationId(publications)).toBe("p9");
+    expect(nextPublicationId([])).toBe("p1");
+  });
+
+  it("builds a source snippet that evaluates to the draft", () => {
+    const snippet = publicationSnippet("p9", draft);
+    const value = new Function(`return ${snippet.trim().replace(/,$/, "")}`)();
+    expect(value).toEqual({
+      id: "p9",
+      ...draft,
+      authors: ["O. Koval", "A. Melnyk"],
+    });
+    expect(publicationSnippet("p9", { ...draft, doi: undefined })).not.toContain("doi:");
   });
 });
