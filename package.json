@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "lint": "eslint . && prettier --check \"src/**/*.{ts,astro,css}\" \"tests/**/*.ts\"",
     "format": "prettier --write \"src/**/*.{ts,astro,css}\" \"tests/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test"
   },
