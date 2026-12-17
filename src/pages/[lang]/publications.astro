@@ -25,6 +25,7 @@ const L = {
     reset: "Скинути",
     found: "Знайдено",
     empty: "Немає публікацій за вибраними фільтрами.",
+    add: "Додати публікацію",
   },
   en: {
     title: "Publications",
@@ -35,6 +36,7 @@ const L = {
     reset: "Reset",
     found: "Found",
     empty: "No publications match the selected filters.",
+    add: "Add a publication",
   },
 }[lang];
 const items = filterPublications(publications, {});
@@ -42,6 +44,11 @@ const items = filterPublications(publications, {});
 
 <Base lang={lang} title={L.title}>
   <h1>{L.title}</h1>
+  <p>
+    <a class="btn" href="new/">
+      {L.add}
+    </a>
+  </p>
   <form class="filters" id="pub-filters" aria-controls="pub-list">
     <label>
       {L.year}
