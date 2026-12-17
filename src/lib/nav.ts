@@ -12,6 +12,6 @@ export const navItems: NavItem[] = [
   { label: { uk: "Публікації", en: "Publications" }, path: "publications/" },
   { label: { uk: "Заходи", en: "Events" }, path: "events/" },
   { label: { uk: "Звіти", en: "Reports" }, path: "reports/" },
+  { label: { uk: "KPI", en: "KPI" }, path: "kpi/" },
   { label: { uk: "Новини", en: "News" }, path: "news/" },
-  { label: { uk: "Адміністрування", en: "Admin" }, path: "admin/" },
 ];

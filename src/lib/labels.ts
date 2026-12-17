@@ -6,6 +6,7 @@ import type {
   PublicationType,
   Report,
 } from "../data/types";
+import type { KpiStatus } from "./kpi";
 
 export const statusLabel: Record<DeliverableStatus, Localized> = {
   done: { uk: "Виконано", en: "Done" },
@@ -50,4 +51,16 @@ export const reportStatusClass: Record<Report["status"], string> = {
   accepted: "done",
   submitted: "in_progress",
   draft: "",
+};
+
+export const kpiStatusLabel: Record<KpiStatus, Localized> = {
+  achieved: { uk: "Досягнуто", en: "Achieved" },
+  on_track: { uk: "За планом", en: "On track" },
+  behind: { uk: "Відставання", en: "Behind" },
+};
+
+export const kpiStatusClass: Record<KpiStatus, string> = {
+  achieved: "done",
+  on_track: "in_progress",
+  behind: "delayed",
 };
